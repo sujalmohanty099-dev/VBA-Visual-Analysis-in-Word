@@ -1,0 +1,128 @@
+Sub TataMotors_Financial_Analysis_In_Word()
+
+    Dim doc As Document
+    Set doc = ActiveDocument
+
+    '================ TITLE =================
+    doc.Content.InsertAfter "TVS Motor Company Ltd" & vbCrLf
+    doc.Content.InsertAfter "Financial Analysis (Balance Sheet & Profit and Loss)" & vbCrLf & vbCrLf
+
+    '================ BALANCE SHEET TABLE =================
+    Dim bsTable As Table
+    Set bsTable = doc.Tables.Add(doc.Content.Paragraphs.Last.Range, 14, 6)
+
+    bsTable.Cell(1, 1).Range.Text = "Year"
+    bsTable.Cell(1, 2).Range.Text = "Equity Capital"
+    bsTable.Cell(1, 3).Range.Text = "Reserves"
+    bsTable.Cell(1, 4).Range.Text = "Borrowings"
+    bsTable.Cell(1, 5).Range.Text = "Total Liabilities"
+    bsTable.Cell(1, 6).Range.Text = "Total Assets"
+
+    Dim bsData
+    bsData = Array( _
+        Array("2014", 48, 1113, 728, 3632, 3632), _
+        Array("2015", 48, 1277, 1119, 4570, 4570), _
+        Array("2016", 48, 1771, 1091, 5146, 5146), _
+        Array("2017", 48, 2169, 1311, 6128, 6128), _
+        Array("2018", 48, 2630, 6928, 13190, 13190), _
+        Array("2019", 48, 3123, 9298, 16696, 16696), _
+        Array("2020", 48, 3235, 11591, 19272, 19272), _
+        Array("2021", 48, 3779, 12179, 21865, 21865), _
+        Array("2022", 48, 4352, 15827, 26919, 26919), _
+        Array("2023", 48, 5457, 22376, 35025, 35025), _
+        Array("2024", 48, 6736, 26006, 42024, 42024), _
+        Array("2025", 48, 8456, 28609, 47651, 47651), _
+        Array("Sep-2025", 48, 8068, 16862, 51927, 51927) _
+    )
+
+    Dim i As Integer, j As Integer
+    For i = 0 To UBound(bsData)
+        For j = 0 To 5
+            bsTable.Cell(i + 2, j + 1).Range.Text = bsData(i)(j)
+        Next j
+    Next i
+
+    doc.Range(doc.Content.End - 1).InsertParagraphAfter
+
+    '================ BALANCE SHEET CHART =================
+    Dim bsChart As InlineShape
+    Set bsChart = doc.InlineShapes.AddChart
+    bsChart.Chart.ChartType = 51   ' Clustered Column
+
+    With bsChart.Chart.ChartData.Workbook.Worksheets(1)
+        .Cells.Clear
+        .Range("A1:D1").Value = Array("Year", "Reserves", "Borrowings", "Total Assets")
+        For i = 0 To UBound(bsData)
+            .Cells(i + 2, 1).Value = bsData(i)(0)
+            .Cells(i + 2, 2).Value = bsData(i)(2)
+            .Cells(i + 2, 3).Value = bsData(i)(3)
+            .Cells(i + 2, 4).Value = bsData(i)(5)
+        Next i
+    End With
+
+    bsChart.Chart.SetSourceData Source:=bsChart.Chart.ChartData.Workbook.Worksheets(1).Range("A1:D14")
+    bsChart.Chart.HasTitle = True
+    bsChart.Chart.ChartTitle.Text = "Balance Sheet Trend (? Cr)"
+    bsChart.Chart.ChartData.Workbook.Close False
+
+    doc.Range(doc.Content.End - 1).InsertParagraphAfter
+
+    '================ PROFIT & LOSS TABLE =================
+    Dim plTable As Table
+    Set plTable = doc.Tables.Add(doc.Content.Paragraphs.Last.Range, 13, 6)
+
+    plTable.Cell(1, 1).Range.Text = "Year"
+    plTable.Cell(1, 2).Range.Text = "Sales"
+    plTable.Cell(1, 3).Range.Text = "Expenses"
+    plTable.Cell(1, 4).Range.Text = "Operating Profit"
+    plTable.Cell(1, 5).Range.Text = "Net Profit"
+    plTable.Cell(1, 6).Range.Text = "EPS (?)"
+
+    Dim plData
+    plData = Array( _
+        Array("2014", 8384, 7892, 492, 187, 3.92), _
+        Array("2015", 10256, 9650, 605, 328, 6.91), _
+        Array("2016", 11377, 10558, 819, 429, 9.03), _
+        Array("2017", 12463, 11591, 871, 509, 10.76), _
+        Array("2018", 16340, 14769, 1571, 665, 13.73), _
+        Array("2019", 20160, 17997, 2163, 725, 14.83), _
+        Array("2020", 18849, 16585, 2264, 647, 13.15), _
+        Array("2021", 19421, 17189, 2232, 608, 12.51), _
+        Array("2022", 24355, 21601, 2755, 731, 15.93), _
+        Array("2023", 31974, 27947, 4027, 1309, 27.97), _
+        Array("2024", 39145, 33645, 5500, 1779, 35.5), _
+        Array("2025", 44089, 37514, 6575, 2380, 47.06) _
+    )
+
+    For i = 0 To UBound(plData)
+        For j = 0 To 5
+            plTable.Cell(i + 2, j + 1).Range.Text = plData(i)(j)
+        Next j
+    Next i
+
+    doc.Range(doc.Content.End - 1).InsertParagraphAfter
+
+    '================ PROFIT & LOSS CHART =================
+    Dim plChart As InlineShape
+    Set plChart = doc.InlineShapes.AddChart
+    plChart.Chart.ChartType = 51
+
+    With plChart.Chart.ChartData.Workbook.Worksheets(1)
+        .Cells.Clear
+        .Range("A1:D1").Value = Array("Year", "Sales", "Expenses", "Net Profit")
+        For i = 0 To UBound(plData)
+            .Cells(i + 2, 1).Value = plData(i)(0)
+            .Cells(i + 2, 2).Value = plData(i)(1)
+            .Cells(i + 2, 3).Value = plData(i)(2)
+            .Cells(i + 2, 4).Value = plData(i)(4)
+        Next i
+    End With
+
+    plChart.Chart.SetSourceData Source:=plChart.Chart.ChartData.Workbook.Worksheets(1).Range("A1:D13")
+    plChart.Chart.HasTitle = True
+    plChart.Chart.ChartTitle.Text = "Profit & Loss Trend (? Cr)"
+    plChart.Chart.ChartData.Workbook.Close False
+
+End Sub
+
+
